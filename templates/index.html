@@ -1,0 +1,47 @@
+<!--
+  This is the dummy website's homepage - the "front door" a real visitor
+  would land on. The double-curly-brace markers further down aren't HTML;
+  they're Go's html/template syntax. The server (see handleIndex in
+  server.go) fills them in with real values before sending this page to the
+  browser - e.g. the Decision marker becomes the literal text "accepted" or
+  "rejected". See GUIDE.md section on templates for more. (Deliberately not
+  writing the actual brace syntax in this comment - html/template parses
+  template actions even inside HTML comments, so literal braces here would
+  break parsing.)
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Example Corp</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Example Corp</h1>
+    <nav><a href="/dashboard">View dashboard &rarr;</a></nav>
+  </header>
+
+  <main class="site-content">
+    <p>This is a dummy website used to demo a cookie-consent flow.</p>
+    <p>It doesn't do anything else — the interesting part is the banner below (or the dashboard).</p>
+  </main>
+
+  {{if .Responded}}
+    <div class="already-responded">
+      <p>You already responded: <strong>{{.Decision}}</strong>.</p>
+      <form action="/consent/reset" method="post">
+        <button type="submit" class="btn btn-secondary">Reset (show banner again)</button>
+      </form>
+    </div>
+  {{else}}
+    <div class="cookie-banner">
+      <p>We use cookies to remember your preferences. Do you accept?</p>
+      <form action="/consent" method="post" class="cookie-banner-actions">
+        <button type="submit" name="decision" value="accepted" class="btn btn-accept">Accept</button>
+        <button type="submit" name="decision" value="rejected" class="btn btn-reject">Reject</button>
+      </form>
+    </div>
+  {{end}}
+</body>
+</html>

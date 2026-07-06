@@ -1,0 +1,10 @@
+/output/*.json
+/output/*.csv
+/cookie-consent-simulator
+.DS_Store
+.history/
+DEPLOY.md
+CONTEXT.md
+CLAUDE.md
+PLAN.md
+README.md

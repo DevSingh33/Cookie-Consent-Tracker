@@ -1,0 +1,7 @@
+# Keeps the build context small and fast, and stops local/generated files
+# from ever leaking into an image build. See DEPLOY.md for details.
+.git
+output/
+cookie-consent-simulator
+*.md
+.DS_Store

@@ -1,0 +1,90 @@
+<!--
+  This page is rendered twice, in two different ways:
+  1. Once by the Go server (handleDashboard in server.go), which fills in
+     the stat values with whatever the numbers are the instant the page
+     loads (using Go's html/template syntax further down in this file).
+  2. After that, dashboard.js takes over and keeps the same numbers fresh by
+     calling /api/stats every couple of seconds and rewriting the page with
+     plain JavaScript - no reload needed. That's why every number here has
+     an id="..." attribute: it's how dashboard.js finds the right element to
+     update.
+  (Not writing the actual double-curly-brace syntax in this comment on
+  purpose - html/template parses template actions even inside HTML
+  comments, so literal braces here would break parsing at startup.)
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Consent Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Consent Dashboard</h1>
+    <nav><a href="/">&larr; Back to dummy site</a></nav>
+  </header>
+
+  <main class="dashboard">
+    <section class="stat-cards">
+      <div class="stat-card">
+        <span class="stat-label">Total</span>
+        <span class="stat-value" id="stat-total">{{.Stats.Total}}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Accepted</span>
+        <span class="stat-value" id="stat-accepted">{{.Stats.Accepted}}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Rejected</span>
+        <span class="stat-value" id="stat-rejected">{{.Stats.Rejected}}</span>
+      </div>
+      <button id="reset-btn" class="btn btn-danger" title="Clear all recorded events and start a fresh test">Reset test data</button>
+    </section>
+
+    <section class="panel">
+      <h2>Simulate visitors</h2>
+      <form id="simulate-form">
+        <label>
+          Number of users
+          <input type="number" name="n" id="simulate-n" value="1000" min="1" max="1000000" required>
+        </label>
+        <label>
+          Accept ratio (0.0&ndash;1.0)
+          <input type="number" name="ratio" id="simulate-ratio" value="0.8" min="0" max="1" step="0.01" required>
+        </label>
+        <button type="submit" class="btn btn-accept">Simulate</button>
+      </form>
+      <p id="simulate-result"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Export</h2>
+      <button id="export-btn" class="btn btn-secondary">Write JSON + CSV to disk</button>
+      <p id="export-result"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Recent events</h2>
+      <table id="recent-events">
+        <thead>
+          <tr><th>ID</th><th>Timestamp</th><th>Decision</th><th>Source</th><th>Visitor</th></tr>
+        </thead>
+        <tbody>
+          {{range .Recent}}
+          <tr>
+            <td>{{.ID}}</td>
+            <td>{{.Timestamp.Format "2006-01-02 15:04:05.000"}}</td>
+            <td>{{.Decision}}</td>
+            <td>{{.Source}}</td>
+            <td>{{.VisitorID}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
